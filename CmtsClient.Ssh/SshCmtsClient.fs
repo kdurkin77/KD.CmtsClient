@@ -3,7 +3,6 @@
 open System
 open System.Net
 open System.Threading
-open System.Threading.Tasks
 
 open Renci.SshNet
 
@@ -46,8 +45,11 @@ type SshCmtsClient(ip: IPAddress, port: int) =
             if timeout < TimeSpan.Zero then
                 raise (ArgumentOutOfRangeException(nameof(timeout), $"{nameof timeout} must be greater than or equal to 0"))
 
-            use cts = new CancellationTokenSource(timeout)
-            executeCommand String.Empty cts.Token :> Task
+            task {
+                use cts = new CancellationTokenSource(timeout)
+                let! _ = executeCommand String.Empty cts.Token
+                return ()
+            }
 
         member _.ConnectAndLogin username password _ timeout =
             if String.IsNullOrWhiteSpace username then
@@ -68,38 +70,46 @@ type SshCmtsClient(ip: IPAddress, port: int) =
             if timeout < TimeSpan.Zero then
                 raise (ArgumentOutOfRangeException(nameof(timeout), $"{nameof timeout} must be greater than or equal to 0"))
 
-            use cts = new CancellationTokenSource(timeout)
-            ClearDuplicatesIpV4 cts.Token
+            task {
+                use cts = new CancellationTokenSource(timeout)
+                return! ClearDuplicatesIpV4 cts.Token
+            }
 
         member _.ClearDuplicatesIpV6 timeout =
             if timeout < TimeSpan.Zero then
                 raise (ArgumentOutOfRangeException(nameof(timeout), $"{nameof timeout} must be greater than or equal to 0"))
 
-            use cts = new CancellationTokenSource(timeout)
-            ClearDuplicatesIpV6 cts.Token
+            task {
+                use cts = new CancellationTokenSource(timeout)
+                return! ClearDuplicatesIpV6 cts.Token
+            }
 
         member _.ClearDuplicates isIpv6 timeout =
             if timeout < TimeSpan.Zero then
                 raise (ArgumentOutOfRangeException(nameof(timeout), $"{nameof timeout} must be greater than or equal to 0"))
 
-            use cts = new CancellationTokenSource(timeout)
-            if isIpv6 then
-                ClearDuplicatesIpV6 cts.Token
-            else
-                ClearDuplicatesIpV4 cts.Token
+            task {
+                use cts = new CancellationTokenSource(timeout)
+                if isIpv6 then
+                    return! ClearDuplicatesIpV6 cts.Token
+                else
+                    return! ClearDuplicatesIpV4 cts.Token
+            }
 
         //arg could be a mac to get specifically the info for that mac or empty to get all the ipv4 info or ipv6 to see all the ipv6 info
         member _.ShowCableModem arg timeout =
             if timeout < TimeSpan.Zero then
                 raise (ArgumentOutOfRangeException(nameof(timeout), $"{nameof timeout} must be greater than or equal to 0"))
 
-            use cts = new CancellationTokenSource(timeout)
             let command =
                 if String.IsNullOrWhiteSpace arg then
                     "scm"
                 else
                     $"scm {arg}"
-            executeCommand command cts.Token
+            task {
+                use cts = new CancellationTokenSource(timeout)
+                return! executeCommand command cts.Token
+            }
 
         member _.ShowLogging mac timeout =
             if String.IsNullOrWhiteSpace mac then
@@ -107,7 +117,9 @@ type SshCmtsClient(ip: IPAddress, port: int) =
             if timeout < TimeSpan.Zero then
                 raise (ArgumentOutOfRangeException(nameof(timeout), $"{nameof timeout} must be greater than or equal to 0"))
 
-            use cts = new CancellationTokenSource(timeout)
-            executeCommand ($"sh logging | i {mac}") cts.Token
+            task {
+                use cts = new CancellationTokenSource(timeout)
+                return! executeCommand $"sh logging | i {mac}" cts.Token
+            }
 
         member _.Dispose() = client.Dispose()

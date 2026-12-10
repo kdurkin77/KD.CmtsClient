@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net10.0;net8.0;netstandard2.1;netstandard2.0;</TargetFrameworks>
+    <TargetFrameworks>net11.0;net10.0;netstandard2.1;netstandard2.0;</TargetFrameworks>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <WarnOn>3388;3389;3390</WarnOn>
     <PackageId>KD.CmtsClient.Telnet</PackageId>
@@ -13,9 +13,9 @@
     <PackageProjectUrl>https://github.com/kdurkin77/KD.CmtsClient</PackageProjectUrl>
     <PackageTags>Telnet;Cmts;</PackageTags>
     <PackageReleaseNotes>
-      Added ability to use a different port
+      Updated target frameworks to currently supported and updated FSharp.Core
     </PackageReleaseNotes>
-    <Version>10.0.3</Version>
+    <Version>11.0.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
@@ -32,11 +32,11 @@
 
   <ItemGroup>
     <PackageReference Include="KD.Telnet.TcpTelnetClient" Version="1.3.0" />
-    <PackageReference Include="KD.CmtsClient" Version="10.0.0" />
+    <PackageReference Include="KD.CmtsClient" Version="11.0.0" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Update="FSharp.Core" Version="10.0.101" />
+    <PackageReference Update="FSharp.Core" Version="11.0.102" />
   </ItemGroup>
-	
+
 </Project>
